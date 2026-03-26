@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Universo — Explorando el Cosmos</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #00000f;
+  --deep: #020218;
+  --nebula: #0a0a2e;
+  --star-white: #e8f0ff;
+  --cyan: #00e5ff;
+  --cyan-dim: #007a8a;
+  --plasma: #b44dff;
+  --plasma-dim: #5a1a8a;
+  --solar: #ff9500;
+  --solar-dim: #7a3a00;
+  --nova: #ff3366;
+  --emerald: #00ff88;
+  --text: #c8d8f0;
+  --text-dim: #607080;
+  --glow-c: rgba(0,229,255,0.3);
+  --glow-p: rgba(180,77,255,0.3);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  font-family: 'Exo 2', sans-serif;
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ═══════════════ CANVAS BG ═══════════════ */
+#starfield {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+}
+
+/* ═══════════════ HERO ═══════════════ */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative; overflow: hidden; padding: 2rem;
+  background: radial-gradient(ellipse at 50% 40%, rgba(10,10,46,0.9) 0%, transparent 70%);
+}
+
+.hero-nebula {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 30%, rgba(180,77,255,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 35% at 80% 70%, rgba(0,229,255,0.1) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 50% 50%, rgba(255,149,0,0.05) 0%, transparent 70%);
+  animation: nebula-pulse 8s ease-in-out infinite alternate;
+}
+
+@keyframes nebula-pulse {
+  from { opacity: 0.6; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.05); }
+}
+
+.hero-content { position: relative; z-index: 2; text-align: center; max-width: 820px; }
+
+.mission-tag {
+  display: inline-block;
+  border: 1px solid var(--cyan);
+  color: var(--cyan); font-family: 'Orbitron', monospace;
+  font-size: 0.7rem; letter-spacing: 4px; padding: 0.4rem 1.4rem;
+  border-radius: 2px; margin-bottom: 2rem;
+  background: rgba(0,229,255,0.05);
+  animation: blink-border 2s ease-in-out infinite;
+}
+
+@keyframes blink-border {
+  0%,100% { box-shadow: 0 0 8px var(--glow-c); }
+  50% { box-shadow: 0 0 20px var(--glow-c), inset 0 0 8px rgba(0,229,255,0.1); }
+}
+
+.hero h1 {
+  font-family: 'Orbitron', monospace; font-weight: 900;
+  font-size: clamp(3rem, 10vw, 7rem);
+  color: var(--star-white);
+  text-shadow: 0 0 60px rgba(0,229,255,0.4), 0 0 120px rgba(180,77,255,0.2);
+  line-height: 0.95; margin-bottom: 1rem;
+  letter-spacing: -2px;
+}
+
+.hero h1 .highlight { 
+  color: transparent;
+  background: linear-gradient(135deg, var(--cyan), var(--plasma));
+  -webkit-background-clip: text; background-clip: text;
+}
+
+.hero-stats {
+  display: flex; gap: 2rem; justify-content: center;
+  flex-wrap: wrap; margin: 2rem 0;
+}
+
+.stat-pill {
+  background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.25);
+  border-radius: 100px; padding: 0.5rem 1.2rem;
+  font-size: 0.85rem; color: var(--text-dim);
+}
+
+.stat-pill strong { color: var(--cyan); font-family: 'Orbitron', monospace; }
+
+.launch-btn {
+  background: linear-gradient(135deg, #003a4a, #00171f);
+  border: 2px solid var(--cyan); color: var(--cyan);
+  font-family: 'Orbitron', monospace; font-size: 0.9rem;
+  font-weight: 700; letter-spacing: 3px; padding: 1.1rem 3rem;
+  cursor: pointer; border-radius: 4px;
+  transition: all 0.3s; position: relative; overflow: hidden;
+  box-shadow: 0 0 30px rgba(0,229,255,0.2);
+}
+
+.launch-btn::before {
+  content: ''; position: absolute; top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,0.15), transparent);
+  transition: left 0.5s;
+}
+
+.launch-btn:hover {
+  background: rgba(0,229,255,0.1);
+  box-shadow: 0 0 50px rgba(0,229,255,0.4);
+  transform: translateY(-3px);
+}
+.launch-btn:hover::before { left: 100%; }
+
+/* ═══════════════ APP ═══════════════ */
+#app { display: none; position: relative; z-index: 1; }
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(2,2,24,0.95);
+  border-bottom: 1px solid rgba(0,229,255,0.2);
+  backdrop-filter: blur(20px);
+  display: flex; align-items: center; gap: 0;
+  padding: 0 1rem; overflow-x: auto;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+}
+
+nav button {
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--text-dim); font-family: 'Orbitron', monospace;
+  font-size: 0.65rem; letter-spacing: 2px; padding: 1.1rem 1rem;
+  cursor: pointer; white-space: nowrap; transition: all 0.3s;
+}
+
+nav button:hover { color: var(--cyan); }
+nav button.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+
+/* SECTION */
+.section { display: none; min-height: 100vh; }
+.section.active { display: block; }
+
+.sec-header {
+  text-align: center; padding: 4rem 2rem 2.5rem;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0,229,255,0.07) 0%, transparent 60%);
+  border-bottom: 1px solid rgba(0,229,255,0.1);
+  position: relative; overflow: hidden;
+}
+
+.sec-header h2 {
+  font-family: 'Orbitron', monospace; font-weight: 900;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  color: var(--star-white);
+  text-shadow: 0 0 30px rgba(0,229,255,0.3);
+}
+
+.sec-header p {
+  color: var(--text-dim); margin-top: 0.5rem; font-size: 1rem;
+  font-style: italic;
+}
+
+.sec-label {
+  display: inline-block; font-family: 'Orbitron', monospace;
+  font-size: 0.65rem; letter-spacing: 3px; color: var(--cyan);
+  border: 1px solid rgba(0,229,255,0.3); padding: 0.3rem 1rem;
+  border-radius: 2px; margin-bottom: 1rem;
+  background: rgba(0,229,255,0.05);
+}
+
+.content { max-width: 1140px; margin: 0 auto; padding: 3rem 2rem; }
+
+.intro-box {
+  background: rgba(0,229,255,0.05); border-left: 3px solid var(--cyan);
+  padding: 1rem 1.5rem; border-radius: 0 4px 4px 0;
+  font-size: 1rem; line-height: 1.7; margin-bottom: 2.5rem;
+  color: var(--text);
+}
+
+/* ═══════════════ SOLAR SYSTEM ═══════════════ */
+.solar-scene {
+  position: relative; width: 100%;
+  height: 520px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,149,0,0.08) 0%, transparent 50%);
+  border: 1px solid rgba(0,229,255,0.1); border-radius: 8px;
+  margin-bottom: 2rem; cursor: default;
+}
+
+.sun {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 80px; height: 80px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff8e0, #ffcc00, #ff9500, #ff5500);
+  box-shadow: 0 0 40px #ff9500, 0 0 80px rgba(255,149,0,0.5), 0 0 160px rgba(255,149,0,0.2);
+  animation: sun-pulse 3s ease-in-out infinite alternate;
+  z-index: 10; cursor: pointer;
+  transition: transform 0.3s;
+}
+
+.sun:hover { transform: translate(-50%,-50%) scale(1.1); }
+
+@keyframes sun-pulse {
+  from { box-shadow: 0 0 40px #ff9500, 0 0 80px rgba(255,149,0,0.5); }
+  to { box-shadow: 0 0 60px #ffcc00, 0 0 120px rgba(255,200,0,0.6), 0 0 200px rgba(255,149,0,0.3); }
+}
+
+.orbit {
+  position: absolute; left: 50%; top: 50%;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,0.06);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.planet-wrapper {
+  position: absolute; left: 50%; top: 50%;
+  transform-origin: 0 0;
+  animation: orbit-spin linear infinite;
+}
+
+@keyframes orbit-spin {
+  from { transform: rotate(var(--start, 0deg)) translateX(var(--r)) rotate(calc(-1 * var(--start, 0deg))); }
+  to { transform: rotate(calc(var(--start, 0deg) + 360deg)) translateX(var(--r)) rotate(calc(-1 * (var(--start, 0deg) + 360deg))); }
+}
+
+.planet {
+  border-radius: 50%; cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+}
+
+.planet:hover { transform: scale(1.4); }
+.planet::after {
+  content: attr(data-name);
+  position: absolute; top: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Orbitron', monospace; font-size: 0.5rem;
+  color: var(--text-dim); white-space: nowrap; letter-spacing: 1px;
+  pointer-events: none;
+}
+
+/* ═══════════════ PLANET INFO PANEL ═══════════════ */
+.planet-panel {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,15,0.85); backdrop-filter: blur(10px);
+  align-items: center; justify-content: center; padding: 1rem;
+}
+
+.planet-panel.show { display: flex; }
+
+.planet-panel-inner {
+  background: linear-gradient(145deg, #04041a, #02020f);
+  border: 1px solid var(--cyan); border-radius: 8px;
+  max-width: 540px; width: 100%; padding: 2.5rem;
+  position: relative; animation: panel-in 0.3s ease;
+  box-shadow: 0 0 60px rgba(0,229,255,0.15);
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: scale(0.9) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.panel-close {
+  position: absolute; top: 1rem; right: 1rem;
+  background: none; border: 1px solid rgba(0,229,255,0.3);
+  color: var(--cyan); width: 32px; height: 32px; border-radius: 50%;
+  cursor: pointer; font-size: 1rem; transition: all 0.2s;
+}
+
+.panel-close:hover { background: rgba(0,229,255,0.1); transform: rotate(90deg); }
+
+.panel-planet-icon { font-size: 4rem; margin-bottom: 1rem; }
+
+.panel-name {
+  font-family: 'Orbitron', monospace; font-size: 1.8rem;
+  color: var(--star-white); margin-bottom: 0.3rem;
+}
+
+.panel-sub { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+.panel-stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0.8rem; margin-bottom: 1.5rem;
+}
+
+.pstat {
+  background: rgba(0,229,255,0.05); border: 1px solid rgba(0,229,255,0.15);
+  padding: 0.7rem; border-radius: 4px;
+}
+
+.pstat-label { font-size: 0.65rem; letter-spacing: 2px; color: var(--text-dim); font-family: 'Orbitron', monospace; }
+.pstat-val { font-size: 1rem; color: var(--cyan); font-weight: 600; margin-top: 0.2rem; }
+
+.panel-desc { color: var(--text); font-size: 0.95rem; line-height: 1.7; }
+
+/* ═══════════════ CARDS ═══════════════ */
+.cards-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 1.5rem; margin-top: 2rem;
+}
+
+.info-card {
+  background: linear-gradient(145deg, #06061e, #030312);
+  border: 1px solid rgba(0,229,255,0.15); border-radius: 6px;
+  overflow: hidden; transition: all 0.3s; cursor: pointer;
+}
+
+.info-card:hover {
+  border-color: var(--cyan);
+  transform: translateY(-6px);
+  box-shadow: 0 12px 40px rgba(0,229,255,0.15);
+}
+
+.card-top {
+  padding: 1.8rem; text-align: center; font-size: 2.8rem;
+  background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(180,77,255,0.08));
+  border-bottom: 1px solid rgba(0,229,255,0.1);
+}
+
+.card-body { padding: 1.4rem; }
+
+.card-title {
+  font-family: 'Orbitron', monospace; font-size: 0.85rem;
+  color: var(--cyan); margin-bottom: 0.6rem; letter-spacing: 1px;
+}
+
+.card-text { color: var(--text-dim); font-size: 0.93rem; line-height: 1.7; }
+
+.card-expand {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.5s ease;
+  color: var(--text); font-size: 0.9rem; line-height: 1.7;
+}
+
+.card-expand.open { max-height: 300px; padding-top: 0.7rem; }
+
+.card-toggle {
+  display: inline-block; margin-top: 0.8rem; color: var(--plasma);
+  font-size: 0.8rem; cursor: pointer; font-family: 'Orbitron', monospace;
+  letter-spacing: 1px;
+}
+
+/* ═══════════════ ESCALA INTERACTIVA ═══════════════ */
+.scale-container {
+  background: linear-gradient(145deg, #06061e, #030312);
+  border: 1px solid rgba(0,229,255,0.15); border-radius: 8px;
+  padding: 2rem; margin-bottom: 2rem; overflow-x: auto;
+}
+
+.scale-title {
+  font-family: 'Orbitron', monospace; color: var(--cyan);
+  font-size: 0.8rem; letter-spacing: 3px; margin-bottom: 1.5rem; text-align: center;
+}
+
+.scale-track {
+  display: flex; align-items: flex-end; gap: 1rem;
+  min-width: 700px; padding: 1rem 0;
+  border-bottom: 1px solid rgba(0,229,255,0.2);
+}
+
+.scale-obj {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0.5rem; cursor: pointer; transition: transform 0.3s;
+}
+
+.scale-obj:hover { transform: translateY(-8px); }
+
+.scale-circle {
+  border-radius: 50%; transition: box-shadow 0.3s;
+  flex-shrink: 0;
+}
+
+.scale-obj:hover .scale-circle { box-shadow: 0 0 20px currentColor; }
+
+.scale-label {
+  font-family: 'Orbitron', monospace; font-size: 0.55rem;
+  color: var(--text-dim); text-align: center; letter-spacing: 1px;
+}
+
+.scale-size { font-size: 0.65rem; color: var(--text-dim); }
+
+/* ═══════════════ QUIZ ═══════════════ */
+.quiz-wrap { max-width: 680px; margin: 0 auto; }
+
+.qprogress {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;
+}
+
+.qbar {
+  flex: 1; height: 6px; background: rgba(0,229,255,0.1);
+  border-radius: 3px; overflow: hidden;
+}
+
+.qbar-fill {
+  height: 100%; background: linear-gradient(90deg, var(--cyan), var(--plasma));
+  transition: width 0.5s ease; border-radius: 3px;
+}
+
+.qlabel { font-family: 'Orbitron', monospace; color: var(--cyan); font-size: 0.75rem; }
+
+.qcard {
+  background: linear-gradient(145deg, #06061e, #030312);
+  border: 1px solid rgba(0,229,255,0.25); border-radius: 8px;
+  padding: 2.5rem;
+  box-shadow: 0 0 40px rgba(0,229,255,0.05), inset 0 0 40px rgba(0,0,0,0.3);
+}
+
+.qnum { font-family: 'Orbitron', monospace; color: var(--text-dim); font-size: 0.7rem; letter-spacing: 3px; margin-bottom: 1rem; }
+.qtext { font-size: 1.2rem; font-weight: 600; line-height: 1.5; margin-bottom: 2rem; color: var(--star-white); }
+
+.qopts { display: flex; flex-direction: column; gap: 0.8rem; }
+
+.qopt {
+  background: rgba(0,229,255,0.04); border: 1px solid rgba(0,229,255,0.2);
+  color: var(--text); padding: 1rem 1.4rem;
+  text-align: left; cursor: pointer; border-radius: 5px;
+  font-family: 'Exo 2', sans-serif; font-size: 1rem;
+  transition: all 0.2s; display: flex; align-items: center; gap: 1rem;
+}
+
+.qopt:hover:not(:disabled) {
+  background: rgba(0,229,255,0.1); border-color: var(--cyan);
+  transform: translateX(6px);
+}
+
+.qopt.correct { background: rgba(0,255,136,0.1); border-color: var(--emerald); color: var(--emerald); }
+.qopt.wrong { background: rgba(255,51,102,0.1); border-color: var(--nova); color: #ff8080; }
+.qopt:disabled { cursor: default; }
+
+.qletter {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid rgba(0,229,255,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Orbitron', monospace; font-size: 0.7rem; color: var(--cyan);
+  flex-shrink: 0;
+}
+
+.qfeedback {
+  margin-top: 1.5rem; padding: 1rem 1.4rem; border-radius: 5px;
+  font-size: 0.95rem; line-height: 1.6; display: none;
+}
+
+.qfeedback.show { display: block; animation: fadeUp 0.3s ease; }
+.qfeedback.c { background: rgba(0,255,136,0.07); border: 1px solid rgba(0,255,136,0.3); color: #80ffbb; }
+.qfeedback.w { background: rgba(255,51,102,0.07); border: 1px solid rgba(255,51,102,0.3); color: #ff9090; }
+
+.qnext {
+  margin-top: 1.5rem; background: rgba(0,229,255,0.08);
+  border: 1px solid var(--cyan); color: var(--cyan);
+  font-family: 'Orbitron', monospace; padding: 0.9rem 2rem;
+  cursor: pointer; border-radius: 4px; font-size: 0.75rem;
+  letter-spacing: 2px; display: none; transition: all 0.3s;
+}
+
+.qnext.show { display: inline-block; }
+.qnext:hover { background: rgba(0,229,255,0.15); transform: translateY(-2px); }
+
+.score-screen {
+  background: linear-gradient(145deg, #06061e, #030312);
+  border: 2px solid var(--cyan); border-radius: 8px;
+  padding: 3rem; text-align: center; display: none;
+  box-shadow: 0 0 80px rgba(0,229,255,0.15);
+  animation: fadeUp 0.5s ease;
+}
+
+.score-screen.show { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.score-num {
+  font-family: 'Orbitron', monospace; font-size: 5rem;
+  background: linear-gradient(135deg, var(--cyan), var(--plasma));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin: 0.5rem 0;
+}
+
+.score-rank { font-family: 'Orbitron', monospace; font-size: 1.1rem; color: var(--solar); margin-bottom: 1rem; }
+.score-msg { color: var(--text-dim); font-size: 1rem; margin-bottom: 2rem; }
+
+.retry-btn {
+  background: rgba(0,229,255,0.08); border: 2px solid var(--cyan);
+  color: var(--cyan); font-family: 'Orbitron', monospace;
+  padding: 1rem 2.5rem; cursor: pointer; border-radius: 4px;
+  font-size: 0.8rem; letter-spacing: 3px; transition: all 0.3s;
+}
+
+.retry-btn:hover { background: rgba(0,229,255,0.15); transform: translateY(-3px); }
+
+/* ═══════════════ GLOSARIO ═══════════════ */
+.glos-search {
+  background: rgba(0,229,255,0.05); border: 1px solid rgba(0,229,255,0.3);
+  color: var(--text); padding: 0.9rem 1.5rem; width: 100%; max-width: 420px;
+  border-radius: 4px; font-family: 'Exo 2', sans-serif; font-size: 1rem;
+  outline: none; margin: 0 auto 2rem; display: block; transition: all 0.3s;
+}
+
+.glos-search:focus { border-color: var(--cyan); box-shadow: 0 0 15px var(--glow-c); }
+.glos-search::placeholder { color: var(--text-dim); }
+
+.glos-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.glos-item {
+  background: rgba(0,229,255,0.03); border: 1px solid rgba(0,229,255,0.12);
+  border-radius: 5px; padding: 1.2rem; transition: all 0.3s;
+}
+
+.glos-item:hover { border-color: rgba(0,229,255,0.35); transform: translateY(-3px); }
+.glos-item.hidden { display: none; }
+
+.glos-term { font-family: 'Orbitron', monospace; color: var(--cyan); font-size: 0.82rem; margin-bottom: 0.5rem; letter-spacing: 1px; }
+.glos-def { color: var(--text-dim); font-size: 0.9rem; line-height: 1.6; }
+
+/* ═══════════════ ACTIVIDAD ═══════════════ */
+.match-game { max-width: 780px; margin: 0 auto; }
+
+.match-cols {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 1rem; margin: 1.5rem 0;
+}
+
+.match-col h4 {
+  font-family: 'Orbitron', monospace; font-size: 0.7rem;
+  color: var(--cyan); letter-spacing: 2px; margin-bottom: 0.8rem;
+  text-align: center;
+}
+
+.match-item {
+  background: rgba(0,229,255,0.04); border: 1px solid rgba(0,229,255,0.2);
+  padding: 0.8rem 1.1rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.95rem; margin-bottom: 0.5rem; transition: all 0.2s;
+  color: var(--text);
+}
+
+.match-item:hover { border-color: var(--cyan); background: rgba(0,229,255,0.1); }
+.match-item.selected { border-color: var(--plasma); background: rgba(180,77,255,0.15); color: #d8a0ff; }
+.match-item.matched-ok { border-color: var(--emerald); background: rgba(0,255,136,0.08); color: var(--emerald); cursor: default; }
+.match-item.matched-no { border-color: var(--nova); background: rgba(255,51,102,0.08); color: #ff9090; }
+
+.match-check {
+  background: rgba(180,77,255,0.08); border: 1px solid var(--plasma);
+  color: var(--plasma); font-family: 'Orbitron', monospace;
+  padding: 0.9rem 2rem; cursor: pointer; border-radius: 4px;
+  font-size: 0.75rem; letter-spacing: 2px;
+  display: block; margin: 1.5rem auto; transition: all 0.3s;
+}
+
+.match-check:hover { background: rgba(180,77,255,0.15); transform: translateY(-2px); }
+
+.match-result {
+  text-align: center; font-family: 'Orbitron', monospace;
+  font-size: 0.85rem; padding: 1rem; border-radius: 4px;
+  margin-top: 1rem; display: none;
+}
+
+.match-result.show { display: block; animation: fadeUp 0.3s; }
+.match-result.g { background: rgba(0,255,136,0.07); color: var(--emerald); border: 1px solid rgba(0,255,136,0.3); }
+.match-result.b { background: rgba(255,51,102,0.07); color: #ff8080; border: 1px solid rgba(255,51,102,0.3); }
+
+/* ═══════════════ SCORE TRACKER ═══════════════ */
+.tracker {
+  position: fixed; bottom: 1.2rem; right: 1.2rem; z-index: 90;
+  background: rgba(4,4,26,0.9); border: 1px solid var(--cyan);
+  border-radius: 6px; padding: 0.7rem 1.2rem;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 20px rgba(0,229,255,0.15);
+  font-family: 'Orbitron', monospace; color: var(--text-dim);
+  font-size: 0.7rem; letter-spacing: 1px; display: none;
+  transition: transform 0.3s;
+}
+
+.tracker .pts { font-size: 1.3rem; color: var(--cyan); display: block; }
+
+@media (max-width: 640px) {
+  .match-cols { grid-template-columns: 1fr; }
+  .solar-scene { height: 380px; }
+  .panel-stats { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<!-- ═══════════ HERO ═══════════ -->
+<div class="hero" id="hero">
+  <div class="hero-nebula"></div>
+  <div class="hero-content">
+    <div class="mission-tag">✦ MISIÓN ESPACIAL EDUCATIVA ✦</div>
+    <h1>EL<br><span class="highlight">UNIVERSO</span></h1>
+    <p style="color:var(--text-dim);font-style:italic;margin-bottom:1.5rem;font-size:1.1rem">Del Big Bang a los confines del cosmos</p>
+    <div class="hero-stats">
+      <div class="stat-pill">Edad: <strong>13.800</strong> millones de años</div>
+      <div class="stat-pill">Galaxias: <strong>2 billones</strong></div>
+      <div class="stat-pill">Planetas conocidos: <strong>+5.500</strong></div>
+      <div class="stat-pill">Velocidad de la luz: <strong>299.792 km/s</strong></div>
+    </div>
+    <button class="launch-btn" onclick="launchApp()">▶ INICIAR EXPLORACIÓN</button>
+  </div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div id="app">
+
+  <nav id="nav">
+    <button onclick="goSec('solar')" class="active">🪐 SISTEMA SOLAR</button>
+    <button onclick="goSec('cosmos')">🌌 EL COSMOS</button>
+    <button onclick="goSec('escala')">📐 ESCALA</button>
+    <button onclick="goSec('actividad')">🎯 ACTIVIDAD</button>
+    <button onclick="goSec('quiz')">⚡ QUIZ</button>
+    <button onclick="goSec('glosario')">📡 GLOSARIO</button>
+  </nav>
+
+  <!-- ══ SISTEMA SOLAR ══ -->
+  <div class="section active" id="sec-solar">
+    <div class="sec-header">
+      <div class="sec-label">MÓDULO 01</div>
+      <h2>🪐 El Sistema Solar</h2>
+      <p>Haz clic en cada planeta para explorar sus características</p>
+    </div>
+    <div class="content">
+      <div class="intro-box">
+        💡 <strong>Instrucción:</strong> Haz clic en cualquier planeta o en el Sol para ver su ficha completa con datos reales. Los planetas orbitan a escala de velocidad relativa.
+      </div>
+
+      <div class="solar-scene" id="solar-scene">
+        <!-- Sun -->
+        <div class="sun" onclick="showPlanet('sol')" title="El Sol"></div>
+        <!-- Orbits & Planets rendered by JS -->
+      </div>
+
+      <p style="text-align:center; color:var(--text-dim); font-size:0.85rem; margin-top:-1rem; margin-bottom:2rem; font-style:italic">
+        * Tamaños relativos y velocidades orbitales aproximadas para fines didácticos
+      </p>
+    </div>
+  </div>
+
+  <!-- ══ EL COSMOS ══ -->
+  <div class="section" id="sec-cosmos">
+    <div class="sec-header">
+      <div class="sec-label">MÓDULO 02</div>
+      <h2>🌌 El Universo y sus Estructuras</h2>
+      <p>De las partículas subatómicas a los supercúmulos de galaxias</p>
+    </div>
+    <div class="content">
+      <div class="intro-box">💡 Explora las grandes estructuras del cosmos. Haz clic en "Saber más" para profundizar en cada tema.</div>
+      <div class="cards-grid">
+        <div class="info-card">
+          <div class="card-top">💥</div>
+          <div class="card-body">
+            <div class="card-title">EL BIG BANG</div>
+            <div class="card-text">Hace 13.800 millones de años, toda la materia y energía estaban concentradas en un punto infinitamente pequeño y caliente.</div>
+            <div class="card-expand">En una fracción de segundo, el universo se expandió exponencialmente (inflación cósmica). La temperatura bajó, permitiendo que se formaran los primeros átomos (hidrógeno y helio). Hoy la expansión continúa y se está acelerando. La evidencia más directa: la Radiación de Fondo de Microondas (CMB), el "eco" del Big Bang, detectada en 1964 por Penzias y Wilson.</div>
+            <span class="card-toggle" onclick="toggleCard(this)">SABER MÁS ▼</span>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="card-top">🌌</div>
+          <div class="card-body">
+            <div class="card-title">GALAXIAS</div>
+            <div class="card-text">Sistemas formados por miles de millones de estrellas, gas, polvo y materia oscura, unidos por la gravedad.</div>
+            <div class="card-expand">Existen tres tipos principales: espirales (como la Vía Láctea), elípticas y lenticulares. Nuestra galaxia, la Vía Láctea, tiene unos 200-400 mil millones de estrellas y un diámetro de 100.000 años luz. El universo observable contiene aproximadamente 2 billones de galaxias. La galaxia más cercana: Andrómeda, a 2,5 millones de años luz. En 4.500 millones de años chocará con la Vía Láctea.</div>
+            <span class="card-toggle" onclick="toggleCard(this)">SABER MÁS ▼</span>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="card-top">⭐</div>
+          <div class="card-body">
+            <div class="card-title">LAS ESTRELLAS</div>
+            <div class="card-text">Gigantescas esferas de plasma donde el hidrógeno se fusiona para producir helio, liberando luz y calor.</div>
+            <div class="card-expand">Las estrellas nacen en nebulosas (nubes de gas y polvo). Viven entre millones y miles de millones de años según su masa. Al morir, las estrellas como el Sol se expanden en gigantes rojas y luego se contraen en enanas blancas. Las más masivas explotan en supernovas, dejando púlsares o agujeros negros. Los elementos pesados (carbono, hierro, oxígeno) se fabrican dentro de las estrellas y se esparcen al morir. ¡Estamos hechos de polvo de estrellas!</div>
+            <span class="card-toggle" onclick="toggleCard(this)">SABER MÁS ▼</span>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="card-top">🕳️</div>
+          <div class="card-body">
+            <div class="card-title">AGUJEROS NEGROS</div>
+            <div class="card-text">Regiones del espacio con una gravedad tan intensa que ni la luz puede escapar. Se forman cuando estrellas masivas colapsan.</div>
+            <div class="card-expand">El límite de no retorno se llama "horizonte de eventos". El agujero negro supermasivo en el centro de nuestra galaxia, Sagitario A*, tiene una masa de 4 millones de soles. En 2019 se obtuvo la primera fotografía de un agujero negro (M87*, a 55 millones de años luz). Stephen Hawking propuso que los agujeros negros emiten lentamente partículas (radiación Hawking) y eventualmente "evaporan".</div>
+            <span class="card-toggle" onclick="toggleCard(this)">SABER MÁS ▼</span>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="card-top">🌑</div>
+          <div class="card-body">
+            <div class="card-title">MATERIA Y ENERGÍA OSCURA</div>
+            <div class="card-text">El 95% del universo está formado por algo que no podemos ver ni detectar directamente: materia oscura y energía oscura.</div>
+            <div class="card-expand">La materia ordinaria (todo lo que vemos) solo es el 5% del universo. La materia oscura (27%) no emite ni absorbe luz, pero ejerce gravedad que mantiene unidas las galaxias. La energía oscura (68%) es la responsable de la expansión acelerada del universo. Su naturaleza es uno de los mayores misterios de la física moderna.</div>
+            <span class="card-toggle" onclick="toggleCard(this)">SABER MÁS ▼</span>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="card-top">🔭</div>
+          <div class="card-body">
+            <div class="card-title">EXOPLANETAS Y VIDA</div>
+            <div class="card-text">Más de 5.500 planetas han sido descubiertos fuera del sistema solar. Algunos podrían albergar vida.</div>
+            <div class="card-expand">La Zona Habitable es la distancia de una estrella donde podría existir agua líquida. El telescopio Kepler encontró miles de exoplanetas. El telescopio James Webb (2022) puede analizar atmósferas de planetas lejanos. Kepler-452b, a 1.400 años luz, es uno de los más parecidos a la Tierra. La ecuación de Drake intenta estimar cuántas civilizaciones inteligentes podría haber en nuestra galaxia.</div>
+            <span class="card-toggle" onclick="toggleCard(this)">SABER MÁS ▼</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ESCALA ══ -->
+  <div class="section" id="sec-escala">
+    <div class="sec-header">
+      <div class="sec-label">MÓDULO 03</div>
+      <h2>📐 La Escala del Universo</h2>
+      <p>Comparando tamaños: de la Tierra a las estrellas gigantes</p>
+    </div>
+    <div class="content">
+      <div class="intro-box">💡 Haz clic en cada objeto para ver sus datos. El tamaño de los círculos es proporcional (simplificado). ¡La escala real haría esta página imposible de mostrar!</div>
+      <div class="scale-container">
+        <div class="scale-title">COMPARACIÓN DE TAMAÑOS — OBJETOS CELESTES</div>
+        <div class="scale-track" id="scale-track">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <h3 style="font-family:'Orbitron',monospace; color:var(--cyan); font-size:0.9rem; letter-spacing:2px; margin:2rem 0 1rem; text-align:center">LAS DISTANCIAS EN EL COSMOS</h3>
+      <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        <div class="info-card">
+          <div class="card-top" style="font-size:2rem">🌍→🌙</div>
+          <div class="card-body">
+            <div class="card-title">TIERRA → LUNA</div>
+            <div class="card-text"><strong style="color:var(--cyan)">384.400 km</strong><br>La luz tarda 1,3 segundos. El Apollo 11 tardó 3 días en llegar.</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="card-top" style="font-size:2rem">🌍→☀️</div>
+          <div class="card-body">
+            <div class="card-title">TIERRA → SOL</div>
+            <div class="card-text"><strong style="color:var(--solar)">150 millones de km</strong><br>1 Unidad Astronómica (UA). La luz tarda 8 minutos 20 segundos.</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="card-top" style="font-size:2rem">☀️→⭐</div>
+          <div class="card-body">
+            <div class="card-title">SOL → ESTRELLA MÁS CERCANA</div>
+            <div class="card-text"><strong style="color:var(--plasma)">4,24 años luz</strong><br>Próxima Centauri. A 40 billones de km. La sonda Voyager tardaría 73.000 años.</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="card-top" style="font-size:2rem">🌌→🌌</div>
+          <div class="card-body">
+            <div class="card-title">VÍA LÁCTEA → ANDRÓMEDA</div>
+            <div class="card-text"><strong style="color:var(--nova)">2,5 millones de años luz</strong><br>La galaxia grande más cercana. Chocará con la Vía Láctea en ~4.500 millones de años.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ACTIVIDAD ══ -->
+  <div class="section" id="sec-actividad">
+    <div class="sec-header">
+      <div class="sec-label">MÓDULO 04</div>
+      <h2>🎯 Actividad: Une con Flechas</h2>
+      <p>Relaciona cada astro con su característica correcta</p>
+    </div>
+    <div class="content">
+      <div class="intro-box">🎯 <strong>Instrucción:</strong> Haz clic en un elemento de la columna izquierda y luego en su definición correcta en la columna derecha. ¡Conecta los 8 pares!</div>
+      <div class="match-game">
+        <div class="match-cols">
+          <div>
+            <h4>ASTRO / CONCEPTO</h4>
+            <div id="left-items"></div>
+          </div>
+          <div>
+            <h4>CARACTERÍSTICA</h4>
+            <div id="right-items"></div>
+          </div>
+        </div>
+        <button class="match-check" onclick="checkMatch()">⚡ VERIFICAR RESPUESTAS</button>
+        <div class="match-result" id="match-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ QUIZ ══ -->
+  <div class="section" id="sec-quiz">
+    <div class="sec-header">
+      <div class="sec-label">MÓDULO 05</div>
+      <h2>⚡ Quiz del Cosmos</h2>
+      <p>¿Estás listo para el desafío? 8 preguntas, ¡gana estrellas!</p>
+    </div>
+    <div class="content">
+      <div class="quiz-wrap">
+        <div id="quiz-area">
+          <div class="qprogress">
+            <div class="qbar"><div class="qbar-fill" id="qfill" style="width:0%"></div></div>
+            <span class="qlabel" id="qlabel">1 / 8</span>
+          </div>
+          <div class="qcard">
+            <div class="qnum" id="qnum">PREGUNTA 1 DE 8</div>
+            <div class="qtext" id="qtext"></div>
+            <div class="qopts" id="qopts"></div>
+            <div class="qfeedback" id="qfb"></div>
+            <button class="qnext" id="qnext" onclick="nextQ()">SIGUIENTE →</button>
+          </div>
+        </div>
+        <div class="score-screen" id="score-screen">
+          <div style="font-size:3rem">🚀</div>
+          <div class="score-num" id="final-score">0/8</div>
+          <div class="score-rank" id="rank-text"></div>
+          <div class="score-msg" id="rank-msg"></div>
+          <button class="retry-btn" onclick="resetQuiz()">↺ REINTENTAR MISIÓN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GLOSARIO ══ -->
+  <div class="section" id="sec-glosario">
+    <div class="sec-header">
+      <div class="sec-label">MÓDULO 06</div>
+      <h2>📡 Glosario Espacial</h2>
+      <p>Diccionario de términos astronómicos esenciales</p>
+    </div>
+    <div class="content">
+      <input type="text" class="glos-search" placeholder="🔍 Buscar término..." oninput="filterGlos(this.value)">
+      <div class="glos-grid" id="glos-grid"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ PLANET PANEL ══ -->
+<div class="planet-panel" id="planet-panel">
+  <div class="planet-panel-inner">
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-planet-icon" id="pp-icon"></div>
+    <div class="panel-name" id="pp-name"></div>
+    <div class="panel-sub" id="pp-sub"></div>
+    <div class="panel-stats" id="pp-stats"></div>
+    <div class="panel-desc" id="pp-desc"></div>
+  </div>
+</div>
+
+<!-- ══ TRACKER ══ -->
+<div class="tracker" id="tracker">
+  ⭐ PUNTOS
+  <span class="pts" id="pts">0</span>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// STARFIELD
+// ══════════════════════════════════════════
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initStars() {
+  stars = [];
+  for (let i = 0; i < 300; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5,
+      a: Math.random(),
+      da: (Math.random() - 0.5) * 0.008,
+      color: ['#e8f0ff','#c8d8ff','#ffd8a0','#a0d0ff'][Math.floor(Math.random()*4)]
+    });
+  }
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.a += s.da;
+    if (s.a <= 0 || s.a >= 1) s.da *= -1;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = s.color;
+    ctx.globalAlpha = s.a;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawStars);
+}
+
+resizeCanvas(); initStars(); drawStars();
+window.addEventListener('resize', () => { resizeCanvas(); initStars(); });
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+let points = 0;
+
+function launchApp() {
+  document.getElementById('hero').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('tracker').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function goSec(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function addPts(n) {
+  points += n;
+  document.getElementById('pts').textContent = points;
+  const t = document.getElementById('tracker');
+  t.style.borderColor = '#00ffaa';
+  t.style.transform = 'scale(1.15)';
+  setTimeout(() => { t.style.borderColor = ''; t.style.transform = ''; }, 400);
+}
+
+// ══════════════════════════════════════════
+// SOLAR SYSTEM
+// ══════════════════════════════════════════
+const planetData = {
+  sol: {
+    icon: '☀️', name: 'El Sol', sub: 'Estrella — Tipo G (Enana Amarilla)',
+    stats: [
+      { l: 'DIÁMETRO', v: '1.392.000 km' },
+      { l: 'MASA', v: '333.000 × Tierra' },
+      { l: 'TEMP. SUPERFICIE', v: '5.500 °C' },
+      { l: 'EDAD', v: '4.600 M años' },
+    ],
+    desc: 'El Sol contiene el 99,86% de toda la masa del sistema solar. En su núcleo, la temperatura alcanza 15 millones de grados, donde el hidrógeno se fusiona en helio liberando una energía colosal. Cada segundo convierte 600 millones de toneladas de hidrógeno en helio. Vivirá otros 5.000 millones de años antes de convertirse en una gigante roja.'
+  },
+  mercurio: {
+    icon: '⚫', name: 'Mercurio', sub: 'Planeta interior — Rocoso',
+    stats: [
+      { l: 'DIÁMETRO', v: '4.879 km' },
+      { l: 'DIST. AL SOL', v: '57,9 M km' },
+      { l: 'AÑO', v: '88 días terrestres' },
+      { l: 'DÍA', v: '59 días terrestres' },
+    ],
+    desc: 'El planeta más pequeño y más cercano al Sol. Sin atmósfera real, las temperaturas oscilan entre -180°C de noche y 430°C de día. Tiene un enorme núcleo de hierro que ocupa el 85% de su radio. Está cubierto de cráteres, el más grande: Caloris Basin (1.550 km de diámetro).'
+  },
+  venus: {
+    icon: '🟡', name: 'Venus', sub: 'Planeta interior — Gemelo infernal de la Tierra',
+    stats: [
+      { l: 'DIÁMETRO', v: '12.104 km' },
+      { l: 'DIST. AL SOL', v: '108,2 M km' },
+      { l: 'AÑO', v: '225 días terrestres' },
+      { l: 'TEMP. SUPERFICIE', v: '462 °C' },
+    ],
+    desc: 'Venus es el planeta más caliente del sistema solar, más que Mercurio, a pesar de estar más lejos del Sol. Su densa atmósfera de CO₂ crea un efecto invernadero extremo. Rota en sentido contrario al resto de planetas (retrógrado). Desde Venus, el Sol sale por el oeste. No tiene lunas.'
+  },
+  tierra: {
+    icon: '🌍', name: 'La Tierra', sub: 'Planeta interior — Nuestro hogar',
+    stats: [
+      { l: 'DIÁMETRO', v: '12.742 km' },
+      { l: 'DIST. AL SOL', v: '149,6 M km (1 UA)' },
+      { l: 'AÑO', v: '365,25 días' },
+      { l: 'LUNA(S)', v: '1 — La Luna' },
+    ],
+    desc: 'El único planeta conocido con vida. El 71% de su superficie está cubierta de agua líquida. Tiene el campo magnético más fuerte de los planetas rocosos, que nos protege de la radiación solar. La atmósfera contiene 21% de oxígeno. Ubicada en la "zona habitable" del Sol, tiene condiciones perfectas para la vida tal como la conocemos.'
+  },
+  marte: {
+    icon: '🔴', name: 'Marte', sub: 'Planeta interior — El Planeta Rojo',
+    stats: [
+      { l: 'DIÁMETRO', v: '6.779 km' },
+      { l: 'DIST. AL SOL', v: '227,9 M km' },
+      { l: 'AÑO', v: '687 días terrestres' },
+      { l: 'LUNAS', v: '2 (Fobos y Deimos)' },
+    ],
+    desc: 'Marte tiene el volcán más alto del sistema solar: el Olimpo Mons (21 km de altura, 3 veces el Everest) y el cañón Valles Marineris (4.000 km de largo). Evidencias de ríos y lagos antiguos sugieren que hubo agua líquida. La NASA y otras agencias trabajan para enviar humanos a Marte en la década de 2030.'
+  },
+  jupiter: {
+    icon: '🟠', name: 'Júpiter', sub: 'Planeta exterior — El Gigante del Sistema Solar',
+    stats: [
+      { l: 'DIÁMETRO', v: '139.820 km' },
+      { l: 'MASA', v: '318 × Tierra' },
+      { l: 'AÑO', v: '12 años terrestres' },
+      { l: 'LUNAS', v: '95 confirmadas' },
+    ],
+    desc: 'Júpiter es tan grande que todos los demás planetas juntos cabrían dentro de él 1,5 veces. La Gran Mancha Roja es una tormenta que lleva más de 350 años activa. Su campo magnético es 14 veces más fuerte que el de la Tierra. La luna Europa tiene un océano de agua líquida bajo su superficie helada, candidata a albergar vida.'
+  },
+  saturno: {
+    icon: '🪐', name: 'Saturno', sub: 'Planeta exterior — El de los Anillos',
+    stats: [
+      { l: 'DIÁMETRO', v: '116.460 km' },
+      { l: 'DENSIDAD', v: '0,687 g/cm³ (flota en agua)' },
+      { l: 'AÑO', v: '29 años terrestres' },
+      { l: 'LUNAS', v: '146 confirmadas' },
+    ],
+    desc: 'Los anillos de Saturno tienen 270.000 km de diámetro pero solo 1 km de grosor. Son fragmentos de hielo y roca. Saturno es tan poco denso que flotaría en el agua. Su luna Titán tiene una atmósfera densa con ríos y lagos de metano líquido. Otra luna, Encélado, tiene géiseres de agua que apuntan a un océano subterráneo.'
+  },
+  urano: {
+    icon: '🔵', name: 'Urano', sub: 'Planeta exterior — El Gigante de Hielo',
+    stats: [
+      { l: 'DIÁMETRO', v: '50.724 km' },
+      { l: 'INCLINACIÓN', v: '97,8° (gira "de lado")' },
+      { l: 'AÑO', v: '84 años terrestres' },
+      { l: 'LUNAS', v: '27 confirmadas' },
+    ],
+    desc: 'Urano rota prácticamente "de lado" — su eje está inclinado 98°, probablemente por un impacto gigante. Esto hace que sus polos reciban más luz solar que el ecuador. Su color azul-verdoso se debe al metano en la atmósfera. Con temperaturas de -224°C, es el planeta más frío del sistema solar.'
+  },
+  neptuno: {
+    icon: '🔵', name: 'Neptuno', sub: 'Planeta exterior — El Planeta de los Vientos',
+    stats: [
+      { l: 'DIÁMETRO', v: '49.244 km' },
+      { l: 'DIST. AL SOL', v: '4.495 M km' },
+      { l: 'AÑO', v: '165 años terrestres' },
+      { l: 'VIENTOS', v: 'hasta 2.100 km/h' },
+    ],
+    desc: 'Neptuno tiene los vientos más rápidos del sistema solar, con ráfagas de hasta 2.100 km/h. Su luna más grande, Tritón, orbita en sentido retrógrado (opuesto a la rotación de Neptuno), lo que sugiere que fue capturada del Cinturón de Kuiper. Solo la sonda Voyager 2 lo ha visitado (1989).'
+  }
+};
+
+const planets = [
+  { id: 'mercurio', color: '#a8a8a8', size: 6, radius: 65, speed: 47, start: 20 },
+  { id: 'venus', color: '#e8c870', size: 9, radius: 95, speed: 35, start: 80 },
+  { id: 'tierra', color: '#4488ff', size: 10, radius: 130, speed: 29, start: 150 },
+  { id: 'marte', color: '#e85030', size: 7, radius: 165, speed: 22, start: 250 },
+  { id: 'jupiter', color: '#c8a878', size: 20, radius: 215, speed: 10, start: 50 },
+  { id: 'saturno', color: '#d8b870', size: 17, radius: 255, speed: 7, start: 180 },
+  { id: 'urano', color: '#70d8d8', size: 13, radius: 210, speed: 5, start: 300 },
+  { id: 'neptuno', color: '#4060e8', size: 12, radius: 245, speed: 3, start: 100 },
+];
+
+function buildSolar() {
+  const scene = document.getElementById('solar-scene');
+  const cx = scene.offsetWidth / 2 || 400;
+  const cy = 260;
+
+  planets.forEach(p => {
+    // Orbit ring
+    const orbit = document.createElement('div');
+    orbit.className = 'orbit';
+    orbit.style.cssText = `width:${p.radius*2}px;height:${p.radius*2}px;margin-left:${-p.radius}px;margin-top:${-p.radius}px;top:${cy}px;left:${cx}px;position:absolute;`;
+    scene.appendChild(orbit);
+
+    // Planet wrapper
+    const wrapper = document.createElement('div');
+    wrapper.className = 'planet-wrapper';
+    wrapper.style.cssText = `
+      position:absolute;
+      left:${cx}px; top:${cy}px;
+      --r:${p.radius}px;
+      --start:${p.start}deg;
+      animation-duration:${120/p.speed}s;
+      transform: rotate(${p.start}deg) translateX(${p.radius}px) rotate(-${p.start}deg);
+      margin-left:${-p.size/2}px;
+      margin-top:${-p.size/2}px;
+    `;
+
+    const planet = document.createElement('div');
+    planet.className = 'planet';
+    planet.setAttribute('data-name', p.id.toUpperCase());
+    planet.style.cssText = `
+      width:${p.size*2}px; height:${p.size*2}px;
+      background: radial-gradient(circle at 35% 35%, white, ${p.color});
+      box-shadow: 0 0 ${p.size}px ${p.color}88;
+    `;
+
+    // Saturn rings
+    if (p.id === 'saturno') {
+      planet.style.boxShadow = `0 0 ${p.size}px ${p.color}88, -20px 0 0 -4px rgba(216,184,112,0.4), 20px 0 0 -4px rgba(216,184,112,0.4)`;
+      const ring = document.createElement('div');
+      ring.style.cssText = `
+        position:absolute; top:50%; left:50%;
+        width:${p.size*4.5}px; height:${p.size*1.2}px;
+        border:3px solid rgba(216,184,112,0.5);
+        border-radius:50%;
+        transform:translate(-50%,-50%) rotateX(70deg);
+        pointer-events:none;
+      `;
+      planet.appendChild(ring);
+    }
+
+    planet.onclick = () => showPlanet(p.id);
+    wrapper.appendChild(planet);
+    scene.appendChild(wrapper);
+  });
+}
+
+function showPlanet(id) {
+  const d = planetData[id];
+  if (!d) return;
+  document.getElementById('pp-icon').textContent = d.icon;
+  document.getElementById('pp-name').textContent = d.name;
+  document.getElementById('pp-sub').textContent = d.sub;
+  document.getElementById('pp-stats').innerHTML = d.stats.map(s =>
+    `<div class="pstat"><div class="pstat-label">${s.l}</div><div class="pstat-val">${s.v}</div></div>`
+  ).join('');
+  document.getElementById('pp-desc').textContent = d.desc;
+  document.getElementById('planet-panel').classList.add('show');
+  addPts(3);
+}
+
+function closePanel() {
+  document.getElementById('planet-panel').classList.remove('show');
+}
+
+document.getElementById('planet-panel').addEventListener('click', function(e) {
+  if (e.target === this) closePanel();
+});
+
+// ══════════════════════════════════════════
+// SCALE
+// ══════════════════════════════════════════
+const scaleObjs = [
+  { name: 'TIERRA', size: 18, color: '#4488ff', fact: 'Diámetro: 12.742 km. Nuestro planeta. 1 Tierra = referencia.' },
+  { name: 'NEPTUNO', size: 35, color: '#4060e8', fact: 'Diámetro: 49.244 km. 3,9 veces más grande que la Tierra.' },
+  { name: 'JÚPITER', size: 70, color: '#c8a878', fact: 'Diámetro: 139.820 km. 11 veces el diámetro terrestre.' },
+  { name: 'SOL', size: 110, color: '#ff9500', fact: 'Diámetro: 1.392.000 km. 109 veces el diámetro de la Tierra.' },
+  { name: 'SIRIO', size: 80, color: '#d0e8ff', fact: 'Diámetro: ~2,4 M km. Estrella más brillante del cielo nocturno. 1,7 veces el Sol.' },
+  { name: 'ARCTURO', size: 100, color: '#ff8840', fact: 'Gigante naranja. 25 veces el diámetro del Sol. Una de las más brillantes.' },
+  { name: 'RIGEL', size: 120, color: '#b0c8ff', fact: 'Supergigante azul. 78 veces el Sol. 7 veces más grande que Arcturo.' },
+  { name: 'BETELGEUSE', size: 150, color: '#ff5020', fact: 'Supergigante roja. ~900 veces el Sol. Si estuviera en el centro del SS solar, llegaría hasta Júpiter.' },
+];
+
+function buildScale() {
+  const track = document.getElementById('scale-track');
+  scaleObjs.forEach(o => {
+    const obj = document.createElement('div');
+    obj.className = 'scale-obj';
+    obj.innerHTML = `
+      <div class="scale-circle" style="width:${o.size}px;height:${o.size}px;background:radial-gradient(circle at 35% 35%, white, ${o.color});box-shadow:0 0 15px ${o.color}66;color:${o.color}"></div>
+      <div class="scale-label">${o.name}</div>
+    `;
+    obj.onclick = () => {
+      alert(`🔭 ${o.name}\n\n${o.fact}`);
+      addPts(2);
+    };
+    track.appendChild(obj);
+  });
+}
+
+// ══════════════════════════════════════════
+// CARDS
+// ══════════════════════════════════════════
+function toggleCard(btn) {
+  const ex = btn.previousElementSibling;
+  const open = ex.classList.toggle('open');
+  btn.textContent = open ? 'SABER MENOS ▲' : 'SABER MÁS ▼';
+  if (open) addPts(3);
+}
+
+// ══════════════════════════════════════════
+// MATCHING GAME
+// ══════════════════════════════════════════
+const matchPairs = [
+  { left: '☀️ Sol', right: 'Fusiona hidrógeno en helio en su núcleo', id: 1 },
+  { left: '🕳️ Agujero Negro', right: 'Ni la luz puede escapar de su gravedad', id: 2 },
+  { left: '🌌 Vía Láctea', right: 'Nuestra galaxia espiral con ~300.000 M estrellas', id: 3 },
+  { left: '💥 Big Bang', right: 'Origen del universo hace 13.800 M de años', id: 4 },
+  { left: '🪐 Saturno', right: 'Tiene anillos de hielo y roca', id: 5 },
+  { left: '🔴 Marte', right: 'Tiene el volcán más alto del sistema solar', id: 6 },
+  { left: '⭐ Betelgeuse', right: 'Supergigante roja 900 veces más grande que el Sol', id: 7 },
+  { left: '🌍 Tierra', right: 'Único planeta con vida confirmada', id: 8 },
+];
+
+let selectedLeft = null;
+let matchState = {};
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function buildMatch() {
+  const shuffledRight = shuffle(matchPairs);
+  const leftContainer = document.getElementById('left-items');
+  const rightContainer = document.getElementById('right-items');
+  leftContainer.innerHTML = '';
+  rightContainer.innerHTML = '';
+  matchState = {};
+  selectedLeft = null;
+
+  matchPairs.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'match-item';
+    el.textContent = p.left;
+    el.dataset.id = p.id;
+    el.dataset.side = 'left';
+    el.onclick = () => selectLeft(el);
+    leftContainer.appendChild(el);
+  });
+
+  shuffledRight.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'match-item';
+    el.textContent = p.right;
+    el.dataset.id = p.id;
+    el.dataset.side = 'right';
+    el.onclick = () => selectRight(el);
+    rightContainer.appendChild(el);
+  });
+}
+
+function selectLeft(el) {
+  if (el.classList.contains('matched-ok')) return;
+  document.querySelectorAll('#left-items .match-item').forEach(i => i.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedLeft = el;
+}
+
+function selectRight(el) {
+  if (!selectedLeft || el.classList.contains('matched-ok')) return;
+  const lid = parseInt(selectedLeft.dataset.id);
+  const rid = parseInt(el.dataset.id);
+
+  if (lid === rid) {
+    selectedLeft.classList.remove('selected');
+    selectedLeft.classList.add('matched-ok');
+    el.classList.add('matched-ok');
+    matchState[lid] = true;
+    addPts(5);
+  } else {
+    selectedLeft.classList.add('matched-no');
+    el.classList.add('matched-no');
+    setTimeout(() => {
+      selectedLeft.classList.remove('matched-no', 'selected');
+      el.classList.remove('matched-no');
+    }, 800);
+  }
+  selectedLeft = null;
+}
+
+function checkMatch() {
+  const correct = Object.keys(matchState).length;
+  const result = document.getElementById('match-result');
+  result.classList.add('show');
+  if (correct === matchPairs.length) {
+    result.className = 'match-result show g';
+    result.textContent = `🚀 ¡PERFECTO! Todos los pares correctos (${correct}/${matchPairs.length}). +${correct * 5} puntos extra.`;
+    addPts(10);
+  } else {
+    result.className = 'match-result show b';
+    result.textContent = `⚠ ${correct}/${matchPairs.length} correctos. Sigue conectando los pares en verde.`;
+  }
+}
+
+// ══════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════
+const quizData = [
+  {
+    q: '¿Hace cuántos años ocurrió el Big Bang, origen del universo?',
+    opts: ['4.600 millones de años', '13.800 millones de años', '1.000 millones de años', '100.000 millones de años'],
+    c: 1,
+    exp: 'El Big Bang ocurrió hace aproximadamente 13.800 millones de años. El sistema solar, en cambio, tiene "solo" 4.600 millones de años.'
+  },
+  {
+    q: '¿Cuánto tarda la luz del Sol en llegar a la Tierra?',
+    opts: ['8 segundos', '8 horas', '8 minutos y 20 segundos', '8 días'],
+    c: 2,
+    exp: 'La luz viaja a 299.792 km/s. La distancia Tierra-Sol es 150 millones de km, así que tarda aproximadamente 8 minutos y 20 segundos.'
+  },
+  {
+    q: '¿Cuál es el planeta más grande del sistema solar?',
+    opts: ['Saturno', 'Neptuno', 'Júpiter', 'Urano'],
+    c: 2,
+    exp: 'Júpiter es el mayor planeta del sistema solar. Su diámetro de 139.820 km es 11 veces el de la Tierra. Podría contener todos los demás planetas a la vez.'
+  },
+  {
+    q: '¿Qué es un año luz?',
+    opts: ['El tiempo que tarda la Tierra en orbitar el Sol', 'La distancia que recorre la luz en un año', 'La edad del universo dividida entre 1000', 'La distancia de la Tierra al Sol'],
+    c: 1,
+    exp: 'Un año luz es la distancia que recorre la luz en un año: aproximadamente 9,46 billones de kilómetros. Es una unidad de distancia, no de tiempo.'
+  },
+  {
+    q: '¿Cuántas estrellas tiene aproximadamente la Vía Láctea?',
+    opts: ['1 millón', '100 mil millones', '1 billón', '100'],
+    c: 1,
+    exp: 'La Vía Láctea contiene entre 200.000 y 400.000 millones de estrellas. El Sol es solo una más entre todas ellas, ubicada en uno de sus brazos espirales.'
+  },
+  {
+    q: '¿Qué capa del Sol puede verse durante un eclipse solar total?',
+    opts: ['El núcleo', 'La zona de radiación', 'La corona solar', 'La fotósfera'],
+    c: 2,
+    exp: 'La corona solar es la atmósfera exterior del Sol. Normalmente invisible, solo puede verse con el ojo desnudo durante un eclipse total, extendiéndose millones de km.'
+  },
+  {
+    q: '¿Cuál es la estrella más cercana al Sol?',
+    opts: ['Sirio', 'Betelgeuse', 'Andrómeda', 'Próxima Centauri'],
+    c: 3,
+    exp: 'Próxima Centauri está a 4,24 años luz del Sol. Es la estrella más cercana y forma parte del sistema estelar triple Alfa Centauri.'
+  },
+  {
+    q: '¿Qué porcentaje del universo está formado por materia ordinaria (la que podemos ver)?',
+    opts: ['95%', '50%', '5%', '27%'],
+    c: 2,
+    exp: 'Solo el 5% del universo es materia ordinaria. El 27% es materia oscura y el 68% es energía oscura. ¡El 95% del universo es completamente misterioso!'
+  }
+];
+
+let curQ = 0, quizScore = 0, answered = false;
+
+function loadQ() {
+  answered = false;
+  const q = quizData[curQ];
+  document.getElementById('qnum').textContent = `PREGUNTA ${curQ + 1} DE ${quizData.length}`;
+  document.getElementById('qtext').textContent = q.q;
+  document.getElementById('qlabel').textContent = `${curQ + 1} / ${quizData.length}`;
+  document.getElementById('qfill').style.width = `${(curQ / quizData.length) * 100}%`;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  document.getElementById('qopts').innerHTML = q.opts.map((o, i) =>
+    `<button class="qopt" onclick="answerQ(${i})"><span class="qletter">${letters[i]}</span>${o}</button>`
+  ).join('');
+
+  document.getElementById('qfb').className = 'qfeedback';
+  document.getElementById('qfb').textContent = '';
+  document.getElementById('qnext').className = 'qnext';
+}
+
+function answerQ(idx) {
+  if (answered) return;
+  answered = true;
+  const q = quizData[curQ];
+  document.querySelectorAll('.qopt').forEach(b => b.disabled = true);
+  const fb = document.getElementById('qfb');
+  if (idx === q.c) {
+    document.querySelectorAll('.qopt')[idx].classList.add('correct');
+    fb.className = 'qfeedback c show';
+    fb.textContent = `✅ ¡Correcto! ${q.exp}`;
+    quizScore++;
+    addPts(10);
+  } else {
+    document.querySelectorAll('.qopt')[idx].classList.add('wrong');
+    document.querySelectorAll('.qopt')[q.c].classList.add('correct');
+    fb.className = 'qfeedback w show';
+    fb.textContent = `❌ Incorrecto. ${q.exp}`;
+  }
+  document.getElementById('qnext').className = 'qnext show';
+}
+
+function nextQ() {
+  curQ++;
+  if (curQ >= quizData.length) {
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('score-screen').classList.add('show');
+    document.getElementById('final-score').textContent = `${quizScore}/${quizData.length}`;
+    const pct = quizScore / quizData.length;
+    const ranks = ['Observador Terrestre 🌍', 'Viajero Espacial 🚀', 'Explorador Galáctico 🌌', 'Maestro del Cosmos ⭐', '¡SEÑOR DEL UNIVERSO! 🏆'];
+    const msgs = [
+      'Sigue estudiando, el cosmos tiene mucho por revelar.',
+      '¡Buen comienzo! Explora los módulos y vuelve a intentarlo.',
+      '¡Muy bien! Estás captando los secretos del universo.',
+      '¡Excelente! Eres un verdadero astrónomo en formación.',
+      '¡Perfecto! Dominas el cosmos con precisión científica.'
+    ];
+    const rank = Math.min(Math.floor(pct * 5), 4);
+    document.getElementById('rank-text').textContent = ranks[rank];
+    document.getElementById('rank-msg').textContent = msgs[rank];
+  } else {
+    loadQ();
+  }
+}
+
+function resetQuiz() {
+  curQ = 0; quizScore = 0;
+  document.getElementById('quiz-area').style.display = 'block';
+  document.getElementById('score-screen').classList.remove('show');
+  loadQ();
+}
+
+// ══════════════════════════════════════════
+// GLOSSARY
+// ══════════════════════════════════════════
+const glossary = [
+  { t: 'Año Luz', d: 'Distancia recorrida por la luz en un año: 9,46 billones de km. Unidad para medir distancias interestelares.' },
+  { t: 'Big Bang', d: 'Teoría cosmológica que describe el origen del universo hace 13.800 millones de años, a partir de un estado de densidad y temperatura extremas.' },
+  { t: 'Agujero Negro', d: 'Región del espacio con gravedad tan intensa que ni la luz puede escapar. Formado por el colapso de estrellas masivas.' },
+  { t: 'Nebulosa', d: 'Nube de gas y polvo interestelar donde nacen las estrellas. Ejemplo: la Nebulosa de Orión.' },
+  { t: 'Galaxia', d: 'Sistema formado por miles de millones de estrellas, gas, polvo y materia oscura, ligado por la gravedad.' },
+  { t: 'Vía Láctea', d: 'Nuestra galaxia espiral barrada. Contiene entre 200-400 mil millones de estrellas y tiene 100.000 años luz de diámetro.' },
+  { t: 'Supernova', d: 'Explosión estelar de enorme energía que marca la muerte de una estrella masiva. En segundos libera más energía que el Sol en toda su vida.' },
+  { t: 'Enana Blanca', d: 'Remanente estelar del tamaño de la Tierra, resultado de la muerte de estrellas como el Sol. Muy densa pero ya no fusiona materia.' },
+  { t: 'Púlsar', d: 'Estrella de neutrones en rotación rápida que emite pulsos de radiación electromagnética. Extremadamente densa.' },
+  { t: 'Unidad Astronómica (UA)', d: 'Distancia media entre la Tierra y el Sol: 149,6 millones de km. Usada para medir distancias dentro del sistema solar.' },
+  { t: 'Horizonte de Eventos', d: 'Límite de no retorno alrededor de un agujero negro. Más allá de él, nada puede escapar.' },
+  { t: 'Materia Oscura', d: 'Materia invisible que no emite ni absorbe luz, pero ejerce gravedad. Constituye el 27% del universo. Su naturaleza es desconocida.' },
+  { t: 'Energía Oscura', d: 'Fuerza misteriosa que acelera la expansión del universo. Representa el 68% del contenido del universo.' },
+  { t: 'Exoplaneta', d: 'Planeta que orbita una estrella distinta al Sol. Se han confirmado más de 5.500.' },
+  { t: 'Zona Habitable', d: 'Región alrededor de una estrella donde las temperaturas permiten la existencia de agua líquida en la superficie de un planeta.' },
+  { t: 'Fusión Nuclear', d: 'Proceso en el núcleo estelar donde átomos ligeros se fusionan para formar átomos más pesados, liberando energía.' },
+  { t: 'Cinturón de Kuiper', d: 'Región más allá de Neptuno con millones de objetos helados, asteroides y planetas enanos como Plutón.' },
+  { t: 'Espectro Electromagnético', d: 'Rango completo de radiación: rayos gamma, X, ultravioleta, luz visible, infrarrojo, microondas y radio.' },
+  { t: 'Corrimiento al Rojo', d: 'Fenómeno por el que la luz de galaxias lejanas se desplaza hacia el rojo, evidencia de que el universo se expande.' },
+  { t: 'Telescopio James Webb', d: 'El telescopio espacial más poderoso de la historia, lanzado en 2021. Observa en infrarrojo y puede analizar atmósferas de exoplanetas.' },
+];
+
+function buildGlossary() {
+  const grid = document.getElementById('glos-grid');
+  grid.innerHTML = glossary.map(g =>
+    `<div class="glos-item">
+      <div class="glos-term">📡 ${g.t}</div>
+      <div class="glos-def">${g.d}</div>
+    </div>`
+  ).join('');
+}
+
+function filterGlos(v) {
+  v = v.toLowerCase();
+  document.querySelectorAll('.glos-item').forEach(el => {
+    const t = el.querySelector('.glos-term').textContent.toLowerCase();
+    const d = el.querySelector('.glos-def').textContent.toLowerCase();
+    el.classList.toggle('hidden', v && !t.includes(v) && !d.includes(v));
+  });
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+buildGlossary();
+buildMatch();
+buildScale();
+loadQ();
+setTimeout(buildSolar, 100);
+</script>
+</body>
+</html>
